@@ -1,0 +1,17 @@
+.vscode/**
+.vscode-test/**
+.codebuddy/**
+.github/**
+build.bat
+src/**
+node_modules/**
+.gitignore
+.yarnrc
+tsconfig.json
+plan.md
+dist/**
+*.vsix
+_*.ps1
+_*.png
+**/*.map
+**/*.ts

@@ -1,0 +1,122 @@
+{
+  "name": "VSCodeAutoGitCommit",
+  "displayName": "Auto Git Commit",
+  "description": "基于 DeepSeek 自动生成 Git commit message，集成在源代码管理提交输入框中。",
+  "version": "0.0.1",
+  "publisher": "local",
+  "license": "See LICENSE",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Source Control",
+    "AI"
+  ],
+  "keywords": [
+    "git",
+    "commit",
+    "deepseek",
+    "ai"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onCommand:autoGitCommit.generateCommitMessage",
+    "onCommand:autoGitCommit.setDeepseekToken",
+    "onCommand:autoGitCommit.clearDeepseekToken"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "autoGitCommit.generateCommitMessage",
+        "title": "生成 Git 提交信息",
+        "category": "Auto Git Commit",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "autoGitCommit.setDeepseekToken",
+        "title": "设置 DeepSeek Token（加密存储）",
+        "category": "Auto Git Commit"
+      },
+      {
+        "command": "autoGitCommit.clearDeepseekToken",
+        "title": "清除 DeepSeek Token",
+        "category": "Auto Git Commit"
+      }
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "autoGitCommit.generateCommitMessage",
+          "group": "navigation@-10"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "autoGitCommit.generateCommitMessage",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Auto Git Commit",
+      "properties": {
+        "autoGitCommit.deepseekToken": {
+          "type": "string",
+          "default": "",
+          "description": "兼容旧版本的明文 Token 回退项。推荐使用命令「Auto Git Commit: 设置 DeepSeek Token（加密存储）」保存，加密存储中的 Token 优先级更高。"
+        },
+        "autoGitCommit.generateRules": {
+          "type": "string",
+          "default": "请仅输出一条 Git 提交信息。要求：遵循 Conventional Commits 规范（<type>(<scope>): <subject>）；type 使用 feat、fix、docs、style、refactor、perf、test、build、ci、chore、revert 之一；subject 简洁概括核心改动，不超过 72 个字符；不要输出解释、注释或 Markdown 代码块。",
+          "description": "生成规则（system prompt 模板）。可自定义提交信息格式、type 列表、长度限制等。"
+        },
+        "autoGitCommit.language": {
+          "type": "string",
+          "enum": [
+            "chinese",
+            "english",
+            "bilingual"
+          ],
+          "enumDescriptions": [
+            "仅生成中文提交信息（默认）",
+            "仅生成英文提交信息",
+            "同时生成中英文两行提交信息"
+          ],
+          "default": "chinese",
+          "description": "提交信息的输出语言。"
+        },
+        "autoGitCommit.model": {
+          "type": "string",
+          "default": "deepseek-chat",
+          "description": "DeepSeek 模型名称。"
+        },
+        "autoGitCommit.maxDiffChars": {
+          "type": "number",
+          "default": 8000,
+          "minimum": 1000,
+          "maximum": 100000,
+          "description": "发送给模型的暂存区 diff 最大字符数，超出将截断。"
+        },
+        "autoGitCommit.maxMessageLength": {
+          "type": "number",
+          "default": 72,
+          "minimum": 10,
+          "maximum": 500,
+          "description": "提交信息建议最大字符数，会在生成前通过提示词告知 AI，生成后不会截断。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "node -e \"require('fs').mkdirSync('dist', { recursive: true })\" && vsce package --allow-missing-repository --out dist"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.2",
+    "typescript": "^5.4.5"
+  }
+}
