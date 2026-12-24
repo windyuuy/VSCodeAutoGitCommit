@@ -14,8 +14,8 @@ interface DeepSeekResponse {
 }
 
 function buildUserPrompt(diff: StagedDiff): string {
-  const notice = diff.truncated
-    ? '（diff 过长已被截断，请基于已有内容概括。）'
+  const notice = diff.hasTruncatedNonText
+    ? '（部分非文本内容文件的 diff 已按单文件 4KB 截断，请基于已有内容概括。）'
     : '';
   return [
     '请根据以下暂存区改动生成提交信息。',

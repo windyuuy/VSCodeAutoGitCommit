@@ -8,7 +8,6 @@ export interface AutoGitCommitConfig {
   generateRules: string;
   language: CommitLanguage;
   model: string;
-  maxDiffChars: number;
   maxMessageLength: number;
 }
 
@@ -20,7 +19,6 @@ export async function loadConfig(secrets: vscode.SecretStorage): Promise<AutoGit
     generateRules: cfg.get<string>('generateRules') ?? '',
     language: cfg.get<CommitLanguage>('language', 'chinese'),
     model: cfg.get<string>('model') || 'deepseek-chat',
-    maxDiffChars: cfg.get<number>('maxDiffChars') || 99999,
     maxMessageLength: cfg.get<number>('maxMessageLength') || 72,
   };
 }

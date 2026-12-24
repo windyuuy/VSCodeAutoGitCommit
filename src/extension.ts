@@ -99,7 +99,7 @@ export function activate(context: vscode.ExtensionContext): void {
           cancellable: false,
         },
         async () => {
-          const diff = await getStagedDiff(config.maxDiffChars, sourceControlArg);
+          const diff = await getStagedDiff(sourceControlArg);
           repoLabel = getRepositoryLabel(diff.repository);
           showStatus(
             '$(sync~spin) 正在生成提交信息…',

@@ -91,13 +91,6 @@
           "default": "deepseek-chat",
           "description": "DeepSeek 模型名称。"
         },
-        "autoGitCommit.maxDiffChars": {
-          "type": "number",
-          "default": 99999,
-          "minimum": 1000,
-          "maximum": 999999,
-          "description": "发送给模型的暂存区 diff 最大字符数。默认 99999，使用完整 diff；仅在超出该长度时截断。"
-        },
         "autoGitCommit.maxMessageLength": {
           "type": "number",
           "default": 72,
