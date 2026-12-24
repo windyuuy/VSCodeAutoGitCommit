@@ -10,7 +10,7 @@ VS Code 扩展：通过图标按钮，基于暂存区改动调用 DeepSeek 自�
 - 默认生成中文，支持切换中文 / 英文 / 中英双语。
 - 自动写入提交输入框，提供进度提示、防重复点击与友好的错误提示。
 - 生成任务状态（进行中 / 成功 / 失败）会显示在 VS Code 右侧状态栏，成功 5 秒、失败 8 秒后自动隐藏。
-- 支持多根工作区：根据当前活动编辑器判断仓库，无法判断时提示选择。
+- 支持多 Git 仓库工作区：自动根据点击的 ✨ 按钮所属仓库读取该仓库暂存区 diff，并将提交信息回填到该仓库对应的输入框；当命令无按钮上下文（如快捷键或程序调用）时，回退为按活动编辑器判断仓库，仍无法判断时提示选择。
 - DeepSeek Token 支持加密存储（基于 VS Code SecretStorage / 系统凭据存储），避免明文写入设置文件。
 
 ## Token 加密存储
@@ -32,7 +32,7 @@ VS Code 扩展：通过图标按钮，基于暂存区改动调用 DeepSeek 自�
 | `autoGitCommit.generateRules` | string | Conventional Commits 规则 | 生成规则（system prompt 模板），可自定义提交格式与约束。 |
 | `autoGitCommit.language` | `chinese` / `english` / `bilingual` | `chinese` | 提交信息语言：中文 / 英文 / 中英双语两行。 |
 | `autoGitCommit.model` | string | `deepseek-chat` | DeepSeek 模型名称。 |
-| `autoGitCommit.maxDiffChars` | number | `8000` | 发送给模型的暂存区 diff 最大字符数，超出截断。 |
+| `autoGitCommit.maxDiffChars` | number | `99999` | 发送给模型的暂存区 diff 最大字符数。默认使用完整 diff，仅在超出该长度时截断。 |
 | `autoGitCommit.maxMessageLength` | number | `72` | 提交信息建议最大字符数，生成前通过提示词告知 AI，生成后不截断。 |
 
 设置每次执行时实时读取，修改后无需重启。
@@ -90,5 +90,7 @@ build.bat
 - [ ] 自定义 `generateRules` 后生成格式随之变化。
 - [ ] 无暂存改动、网络错误、Token 失效、限流等场景均有明确提示。
 - [ ] 连续快速点击不会并发发起多次请求。
+- [ ] 多 Git 仓库工作区中，每个仓库标题栏均显示 ✨ 按钮；点击任一仓库的按钮，仅读取该仓库暂存区 diff，并将生成结果回填到该仓库的提交输入框，不影响其他仓库。
+- [ ] 多仓库且当前活动编辑器属于其他仓库时，点击按钮仍以按钮所属仓库为准。
 - [ ] 双击 `build.bat` 可在 `dist/` 目录生成 `.vsix`，并可选择安装到本地 VS Code。
 - [ ] GitHub Actions 在推送 / PR / 标签触发时成功构建并上传 Artifact。

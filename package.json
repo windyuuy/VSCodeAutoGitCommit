@@ -2,7 +2,7 @@
   "name": "VSCodeAutoGitCommit",
   "displayName": "Auto Git Commit",
   "description": "基于 DeepSeek 自动生成 Git commit message，集成在源代码管理提交输入框中。",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "local",
   "license": "See LICENSE",
   "engines": {
@@ -47,6 +47,7 @@
       "scm/title": [
         {
           "command": "autoGitCommit.generateCommitMessage",
+          "when": "scmProvider == git",
           "group": "navigation@-10"
         }
       ],
@@ -92,10 +93,10 @@
         },
         "autoGitCommit.maxDiffChars": {
           "type": "number",
-          "default": 8000,
+          "default": 99999,
           "minimum": 1000,
-          "maximum": 100000,
-          "description": "发送给模型的暂存区 diff 最大字符数，超出将截断。"
+          "maximum": 999999,
+          "description": "发送给模型的暂存区 diff 最大字符数。默认 99999，使用完整 diff；仅在超出该长度时截断。"
         },
         "autoGitCommit.maxMessageLength": {
           "type": "number",

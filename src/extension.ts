@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { getSettingToken, loadConfig } from './config';
 import { generateCommitMessage } from './deepseek';
-import { getStagedDiff, setCommitMessage } from './git';
+import { getRepositoryLabel, getStagedDiff, setCommitMessage } from './git';
 import { deleteStoredToken, storeToken } from './secrets';
 
 const GENERATE_COMMAND = 'autoGitCommit.generateCommitMessage';
@@ -32,12 +32,20 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   };
 
-  const setSuccessStatus = (): void => {
-    showStatus('$(check) 提交信息已生成', 'Auto Git Commit：提交信息已生成，请检查后提交。', 5000);
+  const setSuccessStatus = (repoLabel?: string): void => {
+    showStatus(
+      '$(check) 提交信息已生成',
+      `Auto Git Commit：${repoLabel ? `${repoLabel} 的` : ''}提交信息已生成，请检查后提交。`,
+      5000
+    );
   };
 
-  const setFailureStatus = (detail: string): void => {
-    showStatus('$(error) 生成提交信息失败', `Auto Git Commit：${detail}`, 8000);
+  const setFailureStatus = (detail: string, repoLabel?: string): void => {
+    showStatus(
+      '$(error) 生成提交信息失败',
+      `Auto Git Commit：${repoLabel ? `${repoLabel}：` : ''}${detail}`,
+      8000
+    );
   };
 
   context.subscriptions.push(statusBar, {
@@ -48,12 +56,13 @@ export function activate(context: vscode.ExtensionContext): void {
     },
   });
 
-  const runGenerate = async (): Promise<void> => {
+  const runGenerate = async (sourceControlArg?: unknown): Promise<void> => {
     if (isGenerating) {
       void vscode.window.showWarningMessage('正在生成提交信息，请稍候。');
       return;
     }
     isGenerating = true;
+    let repoLabel: string | undefined;
     showStatus('$(sync~spin) 正在生成提交信息…', 'Auto Git Commit：正在生成提交信息…');
 
     try {
@@ -90,17 +99,27 @@ export function activate(context: vscode.ExtensionContext): void {
           cancellable: false,
         },
         async () => {
-          const diff = await getStagedDiff(config.maxDiffChars);
+          const diff = await getStagedDiff(config.maxDiffChars, sourceControlArg);
+          repoLabel = getRepositoryLabel(diff.repository);
+          showStatus(
+            '$(sync~spin) 正在生成提交信息…',
+            `Auto Git Commit：正在为 ${repoLabel} 生成提交信息…`
+          );
           const result = await generateCommitMessage(config, diff);
           setCommitMessage(diff.repository, result.message);
-          setSuccessStatus();
-          void vscode.window.showInformationMessage('提交信息已生成，请检查后提交。');
+          setSuccessStatus(repoLabel);
+          void vscode.window.showInformationMessage(
+            `已为 ${repoLabel} 生成提交信息，请检查后提交。`
+          );
         }
       );
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
-      setFailureStatus(detail);
-      showError('生成提交信息失败', error);
+      setFailureStatus(detail, repoLabel);
+      showError(
+        repoLabel ? `为 ${repoLabel} 生成提交信息失败` : '生成提交信息失败',
+        error
+      );
     } finally {
       isGenerating = false;
     }
